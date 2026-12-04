@@ -664,19 +664,24 @@ Panel {
               id: proc
               required property var modelData
               required property int index
-              readonly property real lead: 100
+              // top counts a full core as 100%, so the whole CPU is
+              // threads × 100 and these bars stay comparable between machines.
+              readonly property int threads: root.s ? Math.max(1, root.s.threads) : 1
+              readonly property real cpuAll: proc.modelData.cpu / proc.threads
 
               width: parent.width
               height: Style.space(22)
 
-              // One core is the whole row: 5% CPU draws a 5% bar, and a process
-              // above one core fills it.
+              // Share of the whole CPU: 5% of one core on a 22-thread CPU is
+              // 0.2%, and a sliver still shows so the row is not bare.
               Rectangle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 height: parent.height
                 radius: Style.cornerRadius > 0 ? Math.min(Style.cornerRadius, height / 2) : 0
-                width: Math.max(0, parent.width * Math.min(1, proc.modelData.cpu / proc.lead))
+                width: proc.modelData.cpu > 0
+                  ? Math.max(Style.space(2), parent.width * Math.min(1, proc.cpuAll / 100))
+                  : 0
                 color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, proc.index === 0 ? 0.09 : 0.05)
                 Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
               }
@@ -699,7 +704,7 @@ Panel {
                 anchors.verticalCenter: parent.verticalCenter
                 width: cpuColumn.advanceWidth
                 horizontalAlignment: Text.AlignRight
-                text: strings.t("unit.percent").arg(root.num(proc.modelData.cpu, 1))
+                text: strings.t("unit.percent").arg(root.num(proc.cpuAll, 1))
                 font.pixelSize: Style.font.bodySmall
                 font.features: ({ "tnum": 1 })
               }
