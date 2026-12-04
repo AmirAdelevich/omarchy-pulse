@@ -526,6 +526,18 @@ Panel {
             label: strings.t("power.gpuNow")
             value: root.watts(root.s ? root.s.gpuWatts : NaN)
           }
+
+          // The RAPL counters are root-only, so without setup.sh the CPU rows
+          // stay empty; say why instead of leaving two dashes unexplained.
+          PlainText {
+            visible: root.s && !Number.isFinite(root.s.packageWatts)
+            width: parent.width
+            font.pixelSize: Style.font.caption
+            color: root.fg
+            opacity: 0.7
+            wrapMode: Text.WordWrap
+            text: strings.t("power.setupHint")
+          }
         }
 
         // ---------- Network, load, uptime ----------

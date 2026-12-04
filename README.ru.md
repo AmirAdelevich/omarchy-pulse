@@ -73,13 +73,27 @@ omarchy restart shell
 
 ## Мощность в реальном времени
 
-Панель показывает текущее потребление CPU (Intel RAPL) и GPU (`nvidia-smi` или AMD hwmon) в ваттах. Для счётчиков RAPL нужно узкое правило sudo на чтение двух файлов (без него ватты CPU недоступны, ватты GPU работают и так):
+Панель показывает текущее потребление CPU (Intel RAPL) и GPU (`nvidia-smi` или AMD hwmon) в ваттах.
+
+Счётчики RAPL ядро отдаёт только root, поэтому ваттам CPU нужно узкое правило sudo. Поставить всё нужное одной командой:
+
+```bash
+bash setup.sh            # smartmontools и /etc/sudoers.d/pulse-rapl
+bash setup.sh status     # что готово — без пароля
+bash setup.sh --remove   # убрать правило, smartmontools останется
+```
+
+Правило открывает только чтение двух файлов:
 
 ```sudoers
 <username> ALL=(root) NOPASSWD: /usr/bin/cat /sys/class/powercap/intel-rapl\:0/energy_uj, /usr/bin/cat /sys/class/powercap/intel-rapl\:0\:0/energy_uj
 ```
 
-Правило установлено в `/etc/sudoers.d/pulse-rapl`.
+Без правила ватты CPU показываются как «—», а панель подсказывает выполнить `setup.sh`. Ватты GPU работают и без него.
+
+## Здоровье SSD
+
+Кнопка «Прочитать SMART» показывает износ и ошибки носителя. Нужны `smartmontools` (ставит `setup.sh`) и `pkexec`: при чтении Omarchy спрашивает пароль. Читаются NVMe-диски (`/dev/nvme0`, `/dev/nvme1`, …). Если SMART прочитать не удалось, панель пишет причину, а не молчит.
 
 <br>
 

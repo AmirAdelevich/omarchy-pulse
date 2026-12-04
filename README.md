@@ -73,13 +73,27 @@ Add Pulse to your bar in `~/.config/omarchy/shell.json` under `bar.layout`:
 
 ## Live power draw
 
-The panel shows current CPU (Intel RAPL) and GPU (`nvidia-smi` or AMD hwmon) power in watts. Reading the RAPL counters needs a narrowly scoped sudoers rule for two files; without it CPU watts are unavailable while GPU watts still work:
+The panel shows current CPU (Intel RAPL) and GPU (`nvidia-smi` or AMD hwmon) power in watts.
+
+The kernel exposes the RAPL counters to root only, so live CPU watts need a narrowly scoped sudoers rule. One command installs everything the panel needs:
+
+```bash
+bash setup.sh            # smartmontools and /etc/sudoers.d/pulse-rapl
+bash setup.sh status     # what is ready, no password needed
+bash setup.sh --remove   # drop the rule, keep smartmontools
+```
+
+The rule opens exactly two files:
 
 ```sudoers
 <username> ALL=(root) NOPASSWD: /usr/bin/cat /sys/class/powercap/intel-rapl\:0/energy_uj, /usr/bin/cat /sys/class/powercap/intel-rapl\:0\:0/energy_uj
 ```
 
-Installed as `/etc/sudoers.d/pulse-rapl`.
+Without the rule CPU watts read “—” and the panel tells you to run `setup.sh`; GPU watts work either way.
+
+## SSD health
+
+“Read SMART” shows wear and media errors. It needs `smartmontools` (installed by `setup.sh`) and `pkexec`: Omarchy asks for your password on each read. NVMe devices are read (`/dev/nvme0`, `/dev/nvme1`, …); when SMART cannot be read the panel says why instead of staying silent.
 
 <br>
 

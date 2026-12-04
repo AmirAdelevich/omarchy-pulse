@@ -65,7 +65,7 @@
   "ssd.smartDetails": "%1 · Износ %2% · Ошибки носителя %3",
   "ssd.smartPassed": "SMART в норме",
   "ssd.smartFailed": "Предупреждение SMART",
-  "ssd.smartUnavailable": "Не удалось прочитать SMART",
+  "ssd.smartUnavailable": "Не удалось прочитать SMART — нужен smartmontools (bash setup.sh)",
   "metric.ssdTemp": "SSD °C",
   "tip.ssdTemp": "Самый горячий SSD %1 °C",
   "power.title": "Питание",
@@ -75,5 +75,6 @@
   "power.cpuNow": "CPU сейчас",
   "power.coreNow": "Ядра CPU сейчас",
   "power.gpuNow": "GPU сейчас",
+  "power.setupHint": "Ватты CPU: счётчики RAPL доступны только root — выполни bash setup.sh",
   "unit.watts": "%1 Вт"
 }
