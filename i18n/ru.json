@@ -65,7 +65,7 @@
   "ssd.smartDetails": "%1 · Износ %2% · Ошибки носителя %3",
   "ssd.smartPassed": "SMART в норме",
   "ssd.smartFailed": "Предупреждение SMART",
-  "ssd.smartUnavailable": "Не удалось прочитать SMART — нужен smartmontools (bash setup.sh)",
+  "ssd.smartUnavailable": "Не удалось прочитать SMART.",
   "metric.ssdTemp": "SSD °C",
   "tip.ssdTemp": "Самый горячий SSD %1 °C",
   "power.title": "Питание",
@@ -75,6 +75,10 @@
   "power.cpuNow": "CPU сейчас",
   "power.coreNow": "Ядра CPU сейчас",
   "power.gpuNow": "GPU сейчас",
-  "power.setupHint": "Ватты CPU: счётчики RAPL доступны только root — выполни bash setup.sh",
-  "unit.watts": "%1 Вт"
+  "power.setupHint": "Нет доступа к счётчикам RAPL — нажми «Настроить».",
+  "unit.watts": "%1 Вт",
+  "setup.button": "Настроить",
+  "setup.running": "Настраиваю…",
+  "setup.done": "Готово: ватты и SMART появятся через пару секунд.",
+  "setup.failed": "Не получилось: пароль отменён или установка не прошла."
 }

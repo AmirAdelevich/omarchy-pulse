@@ -89,11 +89,11 @@ The rule opens exactly two files:
 <username> ALL=(root) NOPASSWD: /usr/bin/cat /sys/class/powercap/intel-rapl\:0/energy_uj, /usr/bin/cat /sys/class/powercap/intel-rapl\:0\:0/energy_uj
 ```
 
-Without the rule CPU watts read “—” and the panel tells you to run `setup.sh`; GPU watts work either way.
+Without the rule CPU watts read “—” and the Power section shows a “Set up” button: it runs `setup.sh` through pkexec (one password prompt) and the watts appear a couple of seconds later. GPU watts work either way.
 
 ## SSD health
 
-“Read SMART” shows wear and media errors. It needs `smartmontools` (installed by `setup.sh`) and `pkexec`: Omarchy asks for your password on each read. NVMe devices are read (`/dev/nvme0`, `/dev/nvme1`, …); when SMART cannot be read the panel says why instead of staying silent.
+“Read SMART” shows wear and media errors. It needs `smartmontools` (installed by `setup.sh`) and `pkexec`: Omarchy asks for your password on each read. NVMe devices are read (`/dev/nvme0`, `/dev/nvme1`, …). When a read fails the panel says why and offers the same “Set up” button, which installs what is missing through `setup.sh`.
 
 <br>
 

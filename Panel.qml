@@ -74,6 +74,23 @@ Panel {
 
   property var powerLimits: ({})
 
+  // Prerequisites (smartctl, the RAPL sudoers rule) are this plugin's business:
+  // the panel offers setup.sh itself so nothing else has to configure it.
+  readonly property string setupScript: Qt.resolvedUrl("setup.sh").toString().replace(/^file:\/\//, "")
+  property string setupMessage: ""
+
+  function runSetup() {
+    if (!setupRun.running) setupRun.running = true
+  }
+
+  Process {
+    id: setupRun
+    command: ["/usr/bin/pkexec", "bash", root.setupScript]
+    onExited: function(code) {
+      root.setupMessage = code === 0 ? strings.t("setup.done") : strings.t("setup.failed")
+    }
+  }
+
   function watts(value) {
     return Number.isFinite(value) ? strings.t("unit.watts").arg(num(value)) : "—"
   }
@@ -488,6 +505,26 @@ Panel {
                       : result === null ? strings.t("ssd.smartUnavailable") : ""
                 }
               }
+
+              // smartctl comes from smartmontools, installed by this plugin's
+              // setup.sh: offer it right where the read failed.
+              Row {
+                visible: !smartRead.running && root.smartResults[drive.modelData.id] === null
+                width: parent.width
+                spacing: Style.space(8)
+
+                Button {
+                  text: setupRun.running ? strings.t("setup.running") : strings.t("setup.button")
+                  enabled: !setupRun.running
+                  fontSize: Style.font.caption
+                  foreground: root.fg
+                  fontFamily: root.fontFamily
+                  horizontalPadding: Style.space(8)
+                  verticalPadding: Style.space(3)
+                  bordered: true
+                  onClicked: root.runSetup()
+                }
+              }
             }
           }
         }
@@ -527,16 +564,35 @@ Panel {
             value: root.watts(root.s ? root.s.gpuWatts : NaN)
           }
 
-          // The RAPL counters are root-only, so without setup.sh the CPU rows
-          // stay empty; say why instead of leaving two dashes unexplained.
-          PlainText {
+          // The RAPL counters are root-only, so without the sudoers rule the CPU
+          // rows stay empty; offer the setup instead of leaving dashes.
+          Row {
             visible: root.s && !Number.isFinite(root.s.packageWatts)
             width: parent.width
-            font.pixelSize: Style.font.caption
-            color: root.fg
-            opacity: 0.7
-            wrapMode: Text.WordWrap
-            text: strings.t("power.setupHint")
+            spacing: Style.space(8)
+
+            Button {
+              id: powerSetupButton
+              text: setupRun.running ? strings.t("setup.running") : strings.t("setup.button")
+              enabled: !setupRun.running
+              fontSize: Style.font.caption
+              foreground: root.fg
+              fontFamily: root.fontFamily
+              horizontalPadding: Style.space(8)
+              verticalPadding: Style.space(3)
+              bordered: true
+              onClicked: root.runSetup()
+            }
+
+            PlainText {
+              width: Math.max(0, parent.width - powerSetupButton.width - parent.spacing)
+              anchors.verticalCenter: parent.verticalCenter
+              font.pixelSize: Style.font.caption
+              color: root.fg
+              opacity: 0.7
+              wrapMode: Text.WordWrap
+              text: root.setupMessage !== "" ? root.setupMessage : strings.t("power.setupHint")
+            }
           }
         }
 
