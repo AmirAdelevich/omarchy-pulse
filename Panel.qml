@@ -664,12 +664,13 @@ Panel {
               id: proc
               required property var modelData
               required property int index
-              readonly property real lead: root.s && root.s.procs.length > 0 ? Math.max(1, root.s.procs[0].cpu) : 1
+              readonly property real lead: 100
 
               width: parent.width
               height: Style.space(22)
 
-              // Share of the busiest process, as a faint bar behind the row.
+              // One core is the whole row: 5% CPU draws a 5% bar, and a process
+              // above one core fills it.
               Rectangle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
