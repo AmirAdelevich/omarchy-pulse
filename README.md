@@ -32,6 +32,8 @@ Pick your preferred style on the fly with **Right click** or inside the panel. W
 
 - **Multi-Metric Everywhere**: Follow any combination or all metrics (`CPU`, `RAM`, `GPU`, `CPU temperature`, `GPU temperature` (when reported by NVIDIA)) simultaneously across all three visual styles.
 - **Unified Reordering & Selection**: Toggle components active/inactive with a click, and rearrange their order using `‹` / `›` buttons. Changes reflect instantly on the bar and save automatically.
+- **Labelled Metrics**: Each metric says what it is — `CPU`, `RAM`, `GPU`, `CPU°`, `GPU°`, `SSD°` before its icon, in the pulse, number and bars looks (the bars look trades the glyph for the name). Toggle it with the **Подписи / Labels** button in the panel.
+- **Switchable Colour Palettes**: Seven palettes — `theme` (the bar's own colours), `mono`, `mint`, `amber`, `ice`, `rose`, `violet`. Each tints CPU, memory, GPU, temperature and SSD separately in the sparklines, meters, graph and legends, so a metric is recognised by hue as well as by icon. Pick one in the panel's **COLOURS** row.
 - **Full GPU Support**: Automatic vendor detection (NVIDIA via `nvidia-smi`, AMD via `sysfs DRM`), monitoring load %, VRAM usage, and temperatures with a custom Lucide GPU vector icon.
 - **Horizontal Flow Everywhere**: On vertical bars, pulse sparklines flow left-to-right rather than vertically, maintaining visual clarity.
 - **Deep System Panel**:
@@ -138,7 +140,9 @@ Settings are saved in `~/.config/omarchy/shell.json`:
   "metrics": ["mem", "cpu", "temp", "gpu"],
   "metricOrder": ["mem", "cpu", "temp", "gpu"],
   "interval": 2,
-  "alert": 90
+  "alert": 90,
+  "palette": "ice",
+  "labels": true
 }
 ```
 
@@ -149,6 +153,8 @@ Settings are saved in `~/.config/omarchy/shell.json`:
 | `metricOrder` | User's preferred sequence of components | `["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"]` |
 | `interval` | Sampling frequency in seconds (1–10) | `2` |
 | `alert` | Load % threshold for urgent color and ripple alerts (50–100) | `90` |
+| `palette` | Metric colours: `"theme"`, `"mono"`, `"mint"`, `"amber"`, `"ice"`, `"rose"`, `"violet"` | `"theme"` |
+| `labels` | Name each metric in the bar (`CPU`, `RAM`, `GPU`, `CPU°`, `GPU°`, `SSD°`) | `true` |
 
 <br>
 
@@ -161,6 +167,8 @@ omarchy-shell io.github.sanchokusika.pulse toggle
 omarchy-shell io.github.sanchokusika.pulse style bars
 omarchy-shell io.github.sanchokusika.pulse metrics mem,cpu,gpu
 omarchy-shell io.github.sanchokusika.pulse move 0 1
+omarchy-shell io.github.sanchokusika.pulse palette ice
+omarchy-shell io.github.sanchokusika.pulse labels
 ```
 
 <br>

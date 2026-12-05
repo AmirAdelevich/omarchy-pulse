@@ -24,6 +24,9 @@ Item {
   property real barSize: Style.bar.sizeHorizontal
   property string fontFamily: Style.font.family
   property int capacity: 24
+  // Draw the metric's short name (CPU, RAM, GPU, CPU°, GPU°, SSD°) before its
+  // icon: at a glance the bar says what the number belongs to.
+  property bool showLabels: true
 
   readonly property var actualItems: items && items.length > 0
     ? items
@@ -44,7 +47,23 @@ Item {
     : box
   readonly property real bodyLength: look === "pulse" ? sparkLength : labelLength
 
-  readonly property real itemWidth: box + gap + bodyLength
+  // Short-name column: one width for every item, measured on the widest label
+  // the six metrics can produce.
+  readonly property real labelSize: Math.max(8, Math.round(Style.bar.iconFont * 0.6))
+  readonly property real labelGap: Style.spaceReal(vertical ? 0 : 4)
+
+  TextMetrics {
+    id: nameMetrics
+    font.family: root.fontFamily
+    font.pixelSize: root.labelSize
+    font.bold: true
+    text: "CPU°"
+  }
+
+  readonly property real nameWidth: showLabels && !vertical ? Math.ceil(nameMetrics.advanceWidth) : 0
+  readonly property real labelOffset: nameWidth > 0 ? nameWidth + labelGap : 0
+
+  readonly property real itemWidth: labelOffset + box + gap + bodyLength
   readonly property real itemHeight: box + gap + (look === "pulse" ? sparkHeight : labelHeight)
 
   implicitWidth: vertical
@@ -82,7 +101,7 @@ Item {
       height: root.vertical ? root.itemHeight : root.box
 
       MetricIcon {
-        x: root.vertical ? Math.round((root.cross - root.box) / 2) : 0
+        x: root.vertical ? Math.round((root.cross - root.box) / 2) : root.labelOffset
         y: 0
         size: root.box
         metric: cell.item.id || "cpu"
@@ -90,8 +109,26 @@ Item {
         color: cell.itemTone
       }
 
+      Text {
+        visible: root.nameWidth > 0
+        x: 0
+        width: root.nameWidth
+        height: root.box
+        verticalAlignment: Text.AlignVCenter
+        horizontalAlignment: Text.AlignLeft
+        textFormat: Text.PlainText
+        text: cell.item.name || ""
+        color: cell.itemTone
+        opacity: 0.62
+        font.family: root.fontFamily
+        font.pixelSize: root.labelSize
+        font.bold: true
+        renderType: Text.NativeRendering
+        Behavior on color { ColorAnimation { duration: Style.duration(200) } }
+      }
+
       Item {
-        x: root.vertical ? 0 : root.box + root.gap
+        x: root.vertical ? 0 : root.labelOffset + root.box + root.gap
         y: root.vertical ? root.box + root.gap : 0
         width: root.vertical ? root.cross : root.bodyLength
         height: root.vertical ? (root.look === "pulse" ? root.sparkHeight : root.labelHeight) : root.box

@@ -15,7 +15,7 @@ function check(name, actual, expected) {
 }
 
 // ---- settings
-check("defaults", M.normalize(undefined), { style: "pulse", metric: "cpu", metrics: ["cpu"], metricOrder: ["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"], interval: 2, alert: 90 })
+check("defaults", M.normalize(undefined), { style: "pulse", metric: "cpu", metrics: ["cpu"], metricOrder: ["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"], interval: 2, alert: 90, palette: "theme", labels: true })
 check("unknown style falls back", M.normalize({ style: "<b>x</b>" }).style, "pulse")
 check("interval clamps low", M.normalize({ interval: 0 }).interval, 1)
 check("interval clamps high", M.normalize({ interval: 999 }).interval, 10)
@@ -166,6 +166,23 @@ let h = []
 for (let i = 0; i < 30; i++) h = M.pushHistory(h, i, 24)
 check("history bounded", h.length, 24)
 check("history keeps newest", h[23], 29)
+
+// ---- palette and labels
+check("palette defaults to theme", M.normalize({}).palette, "theme")
+check("unknown palette falls back", M.normalize({ palette: "<b>red</b>" }).palette, "theme")
+check("known palette kept", M.normalize({ palette: "ice" }).palette, "ice")
+check("palette cycles", M.nextPalette("theme"), "mono")
+check("palette cycles back", M.nextPalette("theme", -1), "violet")
+check("theme palette has no tints", M.paletteColors("theme"), null)
+check("mint tints cpu", M.paletteColors("mint").cpu, "#6ee7b7")
+check("unknown metric tone falls back", M.metricTone(M.paletteColors("mint"), "nope", "#ffffff"), "#ffffff")
+check("theme tone is the fallback", M.metricTone(null, "cpu", "#abcdef"), "#abcdef")
+check("preview for theme is the fallback", M.palettePreview("theme", "#123456"), ["#123456", "#123456", "#123456"])
+check("preview for ice", M.palettePreview("ice", "#000000"), ["#7dd3fc", "#38bdf8", "#a5b4fc"])
+check("every palette is complete", M.PALETTES.filter(n => n !== "theme").map(n => M.METRICS.every(m => typeof M.PALETTE_COLORS[n][m] === "string")), [true, true, true, true, true, true])
+check("labels default on", M.normalize({}).labels, true)
+check("labels off kept", M.normalize({ labels: false }).labels, false)
+check("labels junk is off", M.normalize({ labels: "yes" }).labels, false)
 
 if (failures > 0) {
   console.log(failures + " check(s) failed")

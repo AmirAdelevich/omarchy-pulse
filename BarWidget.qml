@@ -75,6 +75,23 @@ BarWidget {
   readonly property color fg: root.bar ? root.bar.barForeground : Commons.Color.foreground
   readonly property color urgent: root.bar ? root.bar.urgent : Commons.Color.urgent
 
+  // ---- Colour palette: "theme" keeps the bar's colours, the rest tint each
+  // metric so CPU and GPU differ by hue as well as by icon.
+
+  readonly property var paletteColors: Model.paletteColors(root.cfg.palette)
+
+  function toneFor(metric) {
+    return Model.metricTone(root.paletteColors, metric, root.fg)
+  }
+
+  function setPalette(name) {
+    if (Model.PALETTES.indexOf(name) >= 0 && name !== root.cfg.palette) saveSettings({ palette: name })
+  }
+
+  function cyclePalette(delta) { setPalette(Model.nextPalette(root.cfg.palette, delta)) }
+
+  function toggleLabels() { saveSettings({ labels: !root.cfg.labels }) }
+
   // ---- The followed metrics and available sequence.
 
   readonly property var allAvailableMetrics: {
@@ -158,7 +175,8 @@ BarWidget {
         icon: Model.ICONS[m],
         values: root.historyOf(m),
         label: root.valueText(m, !root.vertical),
-        tone: hot ? root.urgent : root.fg,
+        name: strings.t("short." + m),
+        tone: hot ? root.urgent : root.toneFor(m),
         beat: hot,
         lift: m === "cpu"
       })
@@ -195,6 +213,8 @@ BarWidget {
       out.push({
         id: m,
         icon: Model.ICONS[m],
+        name: strings.t("short." + m),
+        tone: root.isHot(m) ? root.urgent : root.toneFor(m),
         value: val,
         hot: root.isHot(m),
         known: known
@@ -393,6 +413,8 @@ BarWidget {
     function metrics(names: string): void { root.setMetrics(names.split(",")) }
     function move(from: int, delta: int): void { root.moveMetric(from, delta) }
     function toggleMetric(name: string): void { root.toggleMetric(name) }
+    function palette(name: string): void { root.setPalette(name) }
+    function labels(): void { root.toggleLabels() }
   }
 
   // ---- The face.
@@ -438,6 +460,7 @@ BarWidget {
         capacity: Model.BAR_HISTORY
         widestLabel: root.vertical ? "100" : "100%"
         vertical: root.vertical
+        showLabels: root.cfg.labels
         barSize: root.barSize
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
       }
@@ -448,6 +471,7 @@ BarWidget {
         width: implicitWidth
         height: implicitHeight
         vertical: root.vertical
+        showLabels: root.cfg.labels
         barSize: root.barSize
         color: root.fg
         hotColor: root.urgent

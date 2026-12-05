@@ -5,6 +5,19 @@
 var STYLES = ["pulse", "bars", "text"]
 // What the pulse and number looks follow; the bars look shows all three.
 var METRICS = ["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"]
+// Colour palettes for the sparklines, meters and the panel graph. "theme"
+// leaves every metric in the bar's own colour; the rest tint each metric, so
+// CPU and GPU are told apart by hue as well as by icon.
+var PALETTES = ["theme", "mono", "mint", "amber", "ice", "rose", "violet"]
+var PALETTE_COLORS = {
+  mono:   { cpu: "#f2f2f2", mem: "#c9c9c9", gpu: "#e6e6e6", temp: "#fafafa", gpuTemp: "#fafafa", ssdTemp: "#c9c9c9" },
+  mint:   { cpu: "#6ee7b7", mem: "#34d399", gpu: "#a7f3d0", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#67e8f9" },
+  amber:  { cpu: "#fbbf24", mem: "#f59e0b", gpu: "#fcd34d", temp: "#fb7185", gpuTemp: "#fb7185", ssdTemp: "#facc15" },
+  ice:    { cpu: "#7dd3fc", mem: "#38bdf8", gpu: "#a5b4fc", temp: "#fda4af", gpuTemp: "#fda4af", ssdTemp: "#67e8f9" },
+  rose:   { cpu: "#fb7185", mem: "#f472b6", gpu: "#c084fc", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#fda4af" },
+  violet: { cpu: "#a78bfa", mem: "#c4b5fd", gpu: "#f0abfc", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#818cf8" }
+}
+
 // Nerd Font oct-cpu (a plain chip), fa-memory (a RAM stick), md-expansion_card (GPU) and
 // md-thermometer: four distinct shapes that cannot be mistaken for one another.
 var ICONS = { cpu: "\uF4BC", mem: "\uEFC5", gpu: "\uDB83\uDFB2", temp: "\uDB81\uDD0F", gpuTemp: "\uDB81\uDD0F", ssdTemp: "\uF0A0" }
@@ -14,7 +27,7 @@ var ROW_ICONS = {
   up: "󰕒", load: "󰊚", uptime: "󰅐",
   vram: "\uDB81\uDE1A"
 }
-var DEFAULTS = { style: "pulse", metric: "cpu", metrics: ["cpu"], metricOrder: ["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"], interval: 2, alert: 90 }
+var DEFAULTS = { style: "pulse", metric: "cpu", metrics: ["cpu"], metricOrder: ["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"], interval: 2, alert: 90, palette: "theme", labels: true }
 
 // Temperature meters span 30..100 °C: a CPU never idles at 0, so a scale
 // from zero would leave every meter half full on a cold machine.
@@ -97,9 +110,33 @@ function normalize(settings) {
     metrics: metrics,
     metricOrder: metricOrder,
     interval: interval,
-    alert: alert
+    alert: alert,
+    palette: PALETTES.indexOf(s.palette) >= 0 ? s.palette : DEFAULTS.palette,
+    labels: s.labels === undefined ? DEFAULTS.labels : s.labels === true
   }
 }
+
+// Per-metric colours of a palette, or null for "theme" (bar's own colours).
+function paletteColors(name) {
+  return PALETTES.indexOf(name) >= 0 && PALETTE_COLORS[name] ? PALETTE_COLORS[name] : null
+}
+
+// The colour for one metric: its palette tint, or the fallback when the
+// palette follows the theme.
+function metricTone(colors, metric, fallback) {
+  if (!colors) return fallback
+  return colors[metric] || fallback
+}
+
+// Three swatches for the palette chips in the panel: CPU, memory and GPU.
+function palettePreview(name, fallback) {
+  var colors = paletteColors(name)
+  var base = colors ? [colors.cpu, colors.mem, colors.gpu] : [fallback, fallback, fallback]
+  return base
+}
+
+function nextPalette(name, delta) { return cycle(PALETTES, name, delta) }
+
 
 // Two shell.json entries with the same keys and values, in any key order.
 function sameEntry(a, b) {
@@ -397,6 +434,8 @@ function parseGpu(text, type) {
 if (typeof module !== "undefined") {
   module.exports = {
     STYLES: STYLES, METRICS: METRICS, ICONS: ICONS, DEFAULTS: DEFAULTS, HISTORY: HISTORY, BAR_HISTORY: BAR_HISTORY,
+    PALETTES: PALETTES, PALETTE_COLORS: PALETTE_COLORS, paletteColors: paletteColors,
+    metricTone: metricTone, palettePreview: palettePreview, nextPalette: nextPalette,
     TEMP_HOT: TEMP_HOT, MEM_HOT: MEM_HOT, HYSTERESIS: HYSTERESIS,
     sameEntry: sameEntry, tempFraction: tempFraction, alertState: alertState, nextMetric: nextMetric,
     normalize: normalize, nextStyle: nextStyle, parseCpu: parseCpu, cpuPercent: cpuPercent, corePercents: corePercents,

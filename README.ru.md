@@ -32,6 +32,8 @@
 
 - **Мульти-метрики**: Выбирайте любую комбинацию или все метрики одновременно (`CPU`, `RAM`, `GPU`, `температура CPU`, `температура GPU` (если её сообщает NVIDIA)) во всех трёх стилях.
 - **Единый блок порядка и выбора**: Клик по чипу включает или отключает метрику, а стрелки `‹` / `›` меняют их очерёдность. Изменения мгновенно применяются на баре и сохраняются в `shell.json`.
+- **Подписи метрик**: Каждая метрика называет себя — `CPU`, `RAM`, `GPU`, `ЦП°`, `ГП°`, `SSD°` перед иконкой, во всех трёх видах (в «Столбцах» название заменяет иконку). Включается кнопкой **Подписи** в панели.
+- **Переключаемые палитры**: Семь палитр — `theme` (цвета темы), `mono`, `mint`, `amber`, `ice`, `rose`, `violet`. Каждая красит ЦП, память, ГП, температуру и SSD отдельно в спарклайнах, индикаторах, графике и легенде, так что метрику видно и по цвету, и по иконке. Выбор — в блоке **ЦВЕТА** панели.
 - **Поддержка GPU**: Автоматическое определение видеокарты (NVIDIA через `nvidia-smi`, AMD через `sysfs DRM`), мониторинг загрузки, видеопамяти (VRAM) и температуры с векторной иконкой Lucide GPU.
 - **Горизонтальное течение везде**: На вертикальных барах графики пульса идут слева направо (а не сверху вниз), сохраняя читаемость.
 - **Подробная панель системы**:
@@ -138,7 +140,9 @@ omarchy restart shell
   "metrics": ["mem", "cpu", "temp", "gpu"],
   "metricOrder": ["mem", "cpu", "temp", "gpu"],
   "interval": 2,
-  "alert": 90
+  "alert": 90,
+  "palette": "ice",
+  "labels": true
 }
 ```
 
@@ -149,6 +153,8 @@ omarchy restart shell
 | `metricOrder` | Пользовательский порядок компонентов | `["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"]` |
 | `interval` | Интервал обновления в секундах (1–10) | `2` |
 | `alert` | Порог тревоги в % для срочного цвета и пульсации (50–100) | `90` |
+| `palette` | Цветовая палитра метрик: `"theme"`, `"mono"`, `"mint"`, `"amber"`, `"ice"`, `"rose"`, `"violet"` | `"theme"` |
+| `labels` | Подписывать метрики на баре (`CPU`, `RAM`, `GPU`, `ЦП°`, `ГП°`, `SSD°`) | `true` |
 
 <br>
 
@@ -161,6 +167,8 @@ omarchy-shell io.github.sanchokusika.pulse toggle
 omarchy-shell io.github.sanchokusika.pulse style bars
 omarchy-shell io.github.sanchokusika.pulse metrics mem,cpu,gpu
 omarchy-shell io.github.sanchokusika.pulse move 0 1
+omarchy-shell io.github.sanchokusika.pulse palette ice
+omarchy-shell io.github.sanchokusika.pulse labels
 ```
 
 <br>
