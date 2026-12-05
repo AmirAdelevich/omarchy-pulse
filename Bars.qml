@@ -39,7 +39,17 @@ Item {
     text: "CPU°"
   }
 
-  readonly property real nameWidth: showLabels && !vertical ? Math.ceil(nameMetrics.advanceWidth) : 0
+  TextMetrics {
+    id: nameMetricsWide
+    font.family: root.fontFamily
+    font.pixelSize: root.nameSize
+    font.bold: true
+    text: "SSD°"
+  }
+
+  readonly property real nameWidth: showLabels && !vertical
+    ? Math.ceil(Math.max(nameMetrics.advanceWidth, nameMetricsWide.advanceWidth)) + 1
+    : 0
   readonly property real headWidth: nameWidth > 0 ? nameWidth : box
   readonly property real groupLength: headWidth + innerGap + thick
   readonly property int count: items.length

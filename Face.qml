@@ -60,7 +60,19 @@ Item {
     text: "CPU°"
   }
 
-  readonly property real nameWidth: showLabels && !vertical ? Math.ceil(nameMetrics.advanceWidth) : 0
+  // The widest label the six metrics can produce: proportional glyphs make
+  // "SSD°" broader than "CPU°", and a narrower column would squeeze it.
+  TextMetrics {
+    id: nameMetricsWide
+    font.family: root.fontFamily
+    font.pixelSize: root.labelSize
+    font.bold: true
+    text: "SSD°"
+  }
+
+  readonly property real nameWidth: showLabels && !vertical
+    ? Math.ceil(Math.max(nameMetrics.advanceWidth, nameMetricsWide.advanceWidth)) + 1
+    : 0
   readonly property real labelOffset: nameWidth > 0 ? nameWidth + labelGap : 0
 
   readonly property real itemWidth: labelOffset + box + gap + bodyLength

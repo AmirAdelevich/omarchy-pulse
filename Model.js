@@ -10,12 +10,12 @@ var METRICS = ["cpu", "mem", "gpu", "temp", "gpuTemp", "ssdTemp"]
 // CPU and GPU are told apart by hue as well as by icon.
 var PALETTES = ["theme", "mono", "mint", "amber", "ice", "rose", "violet"]
 var PALETTE_COLORS = {
-  mono:   { cpu: "#f2f2f2", mem: "#c9c9c9", gpu: "#e6e6e6", temp: "#fafafa", gpuTemp: "#fafafa", ssdTemp: "#c9c9c9" },
-  mint:   { cpu: "#6ee7b7", mem: "#34d399", gpu: "#a7f3d0", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#67e8f9" },
-  amber:  { cpu: "#fbbf24", mem: "#f59e0b", gpu: "#fcd34d", temp: "#fb7185", gpuTemp: "#fb7185", ssdTemp: "#facc15" },
+  mono:   { cpu: "#f5f5f5", mem: "#a3a3a3", gpu: "#d4d4d4", temp: "#fafafa", gpuTemp: "#fafafa", ssdTemp: "#bdbdbd" },
+  mint:   { cpu: "#6ee7b7", mem: "#22d3ee", gpu: "#a3e635", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#67e8f9" },
+  amber:  { cpu: "#fbbf24", mem: "#fb923c", gpu: "#fde047", temp: "#fb7185", gpuTemp: "#fb7185", ssdTemp: "#f59e0b" },
   ice:    { cpu: "#7dd3fc", mem: "#38bdf8", gpu: "#a5b4fc", temp: "#fda4af", gpuTemp: "#fda4af", ssdTemp: "#67e8f9" },
   rose:   { cpu: "#fb7185", mem: "#f472b6", gpu: "#c084fc", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#fda4af" },
-  violet: { cpu: "#a78bfa", mem: "#c4b5fd", gpu: "#f0abfc", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#818cf8" }
+  violet: { cpu: "#a78bfa", mem: "#c4b5fd", gpu: "#e879f9", temp: "#fbbf24", gpuTemp: "#fbbf24", ssdTemp: "#818cf8" }
 }
 
 // Nerd Font oct-cpu (a plain chip), fa-memory (a RAM stick), md-expansion_card (GPU) and
